@@ -6,6 +6,16 @@
 <title>Anantha Datta — Portfolio</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <script>
+  // Apply the saved theme before first paint (no flash). ?theme=gameboy also works.
+  (function () {
+    try {
+      var q = new URLSearchParams(location.search).get("theme");
+      if (q === "gameboy" || q === "default") localStorage.setItem("theme", q);
+      if (localStorage.getItem("theme") === "gameboy") document.documentElement.dataset.theme = "gameboy";
+    } catch (e) {}
+  })();
+</script>
+<script>
   // Always start at the top on reload: stop the browser restoring the old scroll
   // position, and drop a leftover #section from the URL. A fresh visit to a shared
   // link like /#projects still jumps to that section.
@@ -35,7 +45,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=JetBrains+Mono:wght@300;400;500;600&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..900,0..100,0..1&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=JetBrains+Mono:wght@300;400;500;600&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..900,0..100,0..1&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
 <style>
   /* In the base layer so Tailwind utilities (utilities layer) can override it. */
   @layer base {
@@ -1785,6 +1795,155 @@
   footer a:hover { color: var(--accent-1) !important; }
 }
 </style>
+
+<!--
+  GAME BOY THEME — active when <html data-theme="gameboy"> (nav toggle / ?theme=gameboy).
+  Palette: the original DMG-01 screen greens, darkest to lightest.
+-->
+<style id="theme-gameboy">
+@media screen {
+  /* Toggle button (both themes) */
+  .theme-toggle {
+    display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; cursor: pointer;
+    background: transparent; border: 1px solid var(--border2); color: var(--text);
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+  }
+  .theme-toggle:hover { border-color: var(--accent-2); }
+  .theme-toggle-dot { width: 8px; height: 8px; background: #8bac0f; box-shadow: 0 0 0 2px #0f380f; }
+  @media (max-width: 1100px) { .theme-toggle { margin-left: auto; margin-right: 1.25rem; } }
+  @media (max-width: 420px) { .theme-toggle-label { display: none; } .theme-toggle { padding: 9px; } }
+
+  html[data-theme="gameboy"] {
+    --gb0: #0f380f; --gb1: #306230; --gb2: #8bac0f; --gb3: #9bbc0f;
+    --bg: var(--gb3); --bg2: var(--gb3); --bg3: var(--gb2); --surface: var(--gb3);
+    --border: rgba(15, 56, 15, 0.45); --border2: var(--gb0);
+    --text: var(--gb0); --muted: var(--gb1); --text-body: var(--gb0);
+    --accent-1: var(--gb0); --accent-1-rgb: 15, 56, 15; --accent-2: var(--gb1);
+    --accent: var(--gb0); --accent2: var(--gb1); --accent3: var(--gb0); --accent-warm: var(--gb0);
+    --font-poster: "Press Start 2P", monospace;
+    --font-display: "VT323", monospace; --font-text: "VT323", monospace;
+    --mono: "VT323", monospace; --sans: "VT323", monospace; --serif: "VT323", monospace;
+    color-scheme: light;
+  }
+  html[data-theme="gameboy"] body {
+    background: var(--gb3);
+    background-image:
+      linear-gradient(rgba(15, 56, 15, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15, 56, 15, 0.07) 1px, transparent 1px);
+    background-size: 48px 48px;
+    font-family: "VT323", monospace; font-size: 18px; letter-spacing: 0.02em;
+  }
+  /* LCD pixel grid over everything */
+  html[data-theme="gameboy"] body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9998;
+    background-image:
+      linear-gradient(rgba(15, 56, 15, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15, 56, 15, 0.06) 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+  html[data-theme="gameboy"] ::selection { background: var(--gb0); color: var(--gb3); }
+
+  /* Nav */
+  html[data-theme="gameboy"] nav, html[data-theme="gameboy"] nav.scrolled {
+    background: rgba(155, 188, 15, 0.95); border-bottom: 2px solid var(--gb0);
+  }
+  html[data-theme="gameboy"] .nav-logo { font-family: "Press Start 2P", monospace; font-size: 13px; color: var(--gb0); }
+  html[data-theme="gameboy"] .nav-logo::before { background: var(--gb0); }
+  html[data-theme="gameboy"] .nav-links a { font-family: "VT323", monospace; font-size: 17px; letter-spacing: 0.06em; color: var(--gb1); }
+  html[data-theme="gameboy"] .nav-links a:hover, html[data-theme="gameboy"] .nav-links a.active { color: var(--gb0); }
+  html[data-theme="gameboy"] .nav-links a::after { background: var(--gb0) !important; height: 2px; }
+  html[data-theme="gameboy"] .theme-toggle { background: var(--gb0); color: var(--gb3); border-color: var(--gb0); font-size: 16px; }
+  html[data-theme="gameboy"] .theme-toggle-dot { background: var(--gb3); box-shadow: none; }
+  html[data-theme="gameboy"] .mobile-nav { background: var(--gb3); border-left: 2px solid var(--gb0); }
+  html[data-theme="gameboy"] .mobile-nav a { color: var(--gb0); font-size: 20px; border-bottom-color: rgba(15, 56, 15, 0.3); }
+  html[data-theme="gameboy"] .mobile-nav a.active { color: var(--gb1); }
+
+  /* Type */
+  html[data-theme="gameboy"] .section-title {
+    font-family: "Press Start 2P", monospace; font-variation-settings: normal; font-weight: 400;
+    text-transform: uppercase; font-size: clamp(1.35rem, 3vw, 2.4rem); line-height: 1.35; letter-spacing: 0;
+  }
+  html[data-theme="gameboy"] .highlight-num {
+    font-family: "Press Start 2P", monospace; font-variation-settings: normal; font-weight: 400;
+    font-size: clamp(1.1rem, 1.8vw, 1.6rem); line-height: 1.3; letter-spacing: 0; color: var(--gb0) !important;
+  }
+  html[data-theme="gameboy"] :is(.prose, .project-desc, .exp-desc, .exp-bullets li, .achievement-desc, .highlight-label) {
+    font-family: "VT323", monospace; font-size: 20px !important; line-height: 1.3 !important; color: var(--gb0);
+  }
+  html[data-theme="gameboy"] :is(.project-title, .exp-role, .cert-title, .achievement-title, .edu-title, .oss-org-name) {
+    font-family: "VT323", monospace; font-size: 22px; letter-spacing: 0.04em; color: var(--gb0);
+  }
+  html[data-theme="gameboy"] :is(.section-tag, .section-tag::after, .exp-date, .exp-org, .cert-issuer, .cert-date,
+    .edu-org, .edu-meta, .oss-repo, .oss-date, .oss-org-stat, .skill-card-title, footer, footer p, footer a) {
+    font-family: "VT323", monospace; color: var(--gb1) !important;
+  }
+  html[data-theme="gameboy"] :is(.section-tag, .exp-date, .exp-org, .cert-issuer, .cert-date, .edu-org, .edu-meta,
+    .oss-repo, .oss-date, .oss-org-stat, .skill-card-title) { font-size: 16px; }
+  html[data-theme="gameboy"] .section-tag::before { background: var(--gb0); }
+  html[data-theme="gameboy"] .oss-title { font-family: "VT323", monospace; font-size: 19px; }
+
+  /* Panels: light screen, chunky dark pixel borders, hard drop shadow */
+  html[data-theme="gameboy"] :is(.highlight-item, .skill-card, .project-card, .cert-card, .oss-org, #about [style*="border-radius:16px"]) {
+    background: var(--gb3) !important; border: 2px solid var(--gb0) !important; box-shadow: 4px 4px 0 var(--gb1) !important;
+  }
+  html[data-theme="gameboy"] :is(.highlight-item, .skill-card, .project-card, .cert-card, .oss-org):hover {
+    background: var(--gb2) !important; transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--gb1) !important;
+  }
+  html[data-theme="gameboy"] :is(.skill-tag, .stack-tag, .about-link, .filter-btn:not(.active)) {
+    background: var(--gb3) !important; border: 2px solid var(--gb0) !important; color: var(--gb0) !important;
+    font-family: "VT323", monospace; font-size: 16px !important;
+  }
+  html[data-theme="gameboy"] :is(.skill-tag, .stack-tag, .about-link, .filter-btn):hover { background: var(--gb0) !important; color: var(--gb3) !important; }
+  html[data-theme="gameboy"] .filter-btn.active { background: var(--gb0) !important; border: 2px solid var(--gb0) !important; color: var(--gb3) !important; font-family: "VT323", monospace; font-size: 16px; }
+  html[data-theme="gameboy"] :is(.project-icon, .achievement-icon-wrap, .cert-badge) { border: 2px solid var(--gb0) !important; color: var(--gb0); background: var(--gb3) !important; }
+  html[data-theme="gameboy"] .project-card a { color: var(--gb0) !important; font-family: "VT323", monospace; font-size: 17px !important; text-decoration: underline; }
+  html[data-theme="gameboy"] :is(.oss-list, .oss-row, .exp-item, .achievement-item, .filter-container, .divider, footer, .footer-cta) { border-color: rgba(15, 56, 15, 0.4) !important; }
+  html[data-theme="gameboy"] .divider { background: rgba(15, 56, 15, 0.4); }
+  html[data-theme="gameboy"] .oss-merged { background: var(--gb0); color: var(--gb3); border-color: var(--gb0); }
+  html[data-theme="gameboy"] .oss-open { color: var(--gb1); border: 2px dashed var(--gb1); }
+  html[data-theme="gameboy"] .exp-bullets li::before { background: var(--gb0); }
+
+  /* Highlights: inverted pixels */
+  html[data-theme="gameboy"] mark.hl { background-image: linear-gradient(var(--gb0), var(--gb0)); }
+  html[data-theme="gameboy"] mark.hl.is-lit { color: var(--gb3) !important; }
+
+  /* Footer CTA */
+  html[data-theme="gameboy"] .footer-cta-title {
+    font-family: "Press Start 2P", monospace !important; font-variation-settings: normal; font-weight: 400;
+    font-size: clamp(1.4rem, 3.6vw, 2.8rem) !important; line-height: 1.35; letter-spacing: 0; color: var(--gb0) !important;
+  }
+  html[data-theme="gameboy"] .footer-cta-title em { font-style: normal; color: var(--gb1); }
+  html[data-theme="gameboy"] .footer-cta-btn { border: 2px solid var(--gb0); color: var(--gb0) !important; font-family: "VT323", monospace; font-size: 18px; box-shadow: 4px 4px 0 var(--gb1); }
+  html[data-theme="gameboy"] .footer-cta-btn:hover { background: var(--gb0); color: var(--gb3) !important; }
+  html[data-theme="gameboy"] .back-to-top { background: var(--gb3); border: 2px solid var(--gb0); color: var(--gb0); }
+
+  /* Hero island */
+  html[data-theme="gameboy"] #hero-shader-root .rp-panel { color: var(--gb0) !important; }
+  html[data-theme="gameboy"] #hero-shader-root .rp-name {
+    font-family: "Press Start 2P", monospace; font-variation-settings: normal; font-weight: 400;
+    font-size: calc(100cqi / 8); line-height: 1.2; letter-spacing: 0;
+  }
+  html[data-theme="gameboy"] #hero-shader-root .language-roll { --roll-h: 1.2em; }
+  html[data-theme="gameboy"] #hero-shader-root :is(.rp-site, .rp-links-label) { color: var(--gb1) !important; font-family: "VT323", monospace; font-size: 16px; }
+  html[data-theme="gameboy"] #hero-shader-root .rp-site::before { background: var(--gb0); }
+  html[data-theme="gameboy"] #hero-shader-root .rp-summary { color: var(--gb0); font-family: "VT323", monospace; font-size: 22px; line-height: 1.3; }
+  html[data-theme="gameboy"] #hero-shader-root .rp-tags, html[data-theme="gameboy"] #hero-shader-root .rp-links > div { font-family: "VT323", monospace; font-size: 18px; }
+  html[data-theme="gameboy"] #hero-shader-root .rp-bullet::before { background: var(--gb0); }
+  html[data-theme="gameboy"] #hero-shader-root .rp-links a:hover { color: var(--gb1); }
+
+  /* Project index island */
+  html[data-theme="gameboy"] .music-portfolio {
+    --color-accent: var(--gb0); --font-primary: "VT323", monospace;
+    background: var(--gb3); color: var(--gb0); border: 2px solid var(--gb0); box-shadow: 4px 4px 0 var(--gb1); font-size: 17px;
+  }
+  html[data-theme="gameboy"] .music-portfolio .project-row { border-bottom-color: rgba(15, 56, 15, 0.35); }
+  html[data-theme="gameboy"] .music-portfolio .project-item.active .project-row { background: var(--gb0); color: var(--gb3); }
+  html[data-theme="gameboy"] .music-portfolio .corner-elements { color: var(--gb1); font-size: 15px; }
+  html[data-theme="gameboy"] .music-portfolio .corner-square { background: var(--gb0); }
+  html[data-theme="gameboy"] .music-portfolio .background-image { mix-blend-mode: multiply; filter: grayscale(1) contrast(1.4) brightness(1.2); }
+}
+</style>
 </head>
 <body>
 <!-- Animated ASCII "cross" background, top of page to the footer (React island, src/components/ui/ascii-background.tsx) -->
@@ -1809,6 +1968,9 @@
     <li><a href="#skills">Skills</a></li>
     <li><a href="#certifications">Certifications</a></li>
   </ul>
+  <button class="theme-toggle" type="button" aria-pressed="false" title="Switch to Game Boy mode">
+    <span class="theme-toggle-dot" aria-hidden="true"></span><span class="theme-toggle-label">Game Boy</span>
+  </button>
   <button class="mobile-menu-btn" aria-label="Toggle Menu">
     <span></span>
     <span></span>
@@ -2715,6 +2877,28 @@
   });
 
   revealElements.forEach(el => revealOnScroll.observe(el));
+
+  // Theme toggle: default <-> Game Boy. React islands listen for "themechange".
+  (function () {
+    var btn = document.querySelector('.theme-toggle');
+    if (!btn) return;
+    var label = btn.querySelector('.theme-toggle-label');
+    var sync = function () {
+      var gb = document.documentElement.dataset.theme === 'gameboy';
+      btn.setAttribute('aria-pressed', gb ? 'true' : 'false');
+      btn.title = gb ? 'Switch back to the default theme' : 'Switch to Game Boy mode';
+      label.textContent = gb ? 'Exit GB' : 'Game Boy';
+    };
+    sync();
+    btn.addEventListener('click', function () {
+      var gb = document.documentElement.dataset.theme !== 'gameboy';
+      if (gb) document.documentElement.dataset.theme = 'gameboy';
+      else delete document.documentElement.dataset.theme;
+      try { localStorage.setItem('theme', gb ? 'gameboy' : 'default'); } catch (e) {}
+      sync();
+      window.dispatchEvent(new Event('themechange'));
+    });
+  })();
 
   // Nav steps aside while scrolling down and comes back on scroll up.
   (function () {

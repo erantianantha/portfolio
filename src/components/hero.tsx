@@ -1,5 +1,6 @@
 import LanguageRoll from "@/components/ui/language-roll";
 import ResumePage from "@/components/ui/portfolio-hero-with-paper-shaders";
+import { GB, useTheme } from "@/theme";
 
 // Rolls through scripts and stops on English.
 const NAMES = [
@@ -14,13 +15,14 @@ const NAMES = [
 
 // Content mirrors the original #hero markup in index.html (kept there for print/PDF).
 export default function Hero() {
+  const theme = useTheme();
   return (
     <ResumePage
       site="Distributed Systems · Conversational AI · Full-Stack Architectures"
       showThemeToggle={false}
       followCursor
       name={<LanguageRoll names={NAMES} />}
-      accentColor="hsl(215, 80%, 58%)"
+      accentColor={theme === "gameboy" ? GB.c0 : "hsl(215, 80%, 58%)"}
       backColor="rgba(0, 0, 0, 0)"
       title=""
       summary={

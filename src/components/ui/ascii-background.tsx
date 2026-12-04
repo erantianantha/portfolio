@@ -51,6 +51,10 @@ export interface AsciiBackgroundProps {
   lightColor?: string;
   /** Base colour (r, g, b) added to every cross, so crosses in dark areas stay visible. */
   tint?: [number, number, number];
+  /** Optional fixed palette (hex, darkest first): each cross takes the shade matching its luminance. */
+  palette?: string[];
+  /** Colour (r, g, b) of the readability scrim; match the page background. */
+  scrimColor?: string;
   /** Overall layer opacity, so foreground text stays readable. */
   opacity?: number;
   /** CSS selector of the element the background must stop above. */
@@ -133,6 +137,8 @@ export default function AsciiBackground({
   ],
   lightColor = "77, 151, 255",
   tint = [46, 72, 120],
+  palette,
+  scrimColor = "0, 0, 0",
   opacity = 0.5,
   stopBefore = "footer",
   scrimWidth = 1240,
@@ -179,6 +185,11 @@ export default function AsciiBackground({
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const animate = animated && !reduce;
     const curve = makeToneCurve(toneCurve);
+    // Palette colours packed as ABGR (ImageData byte order on little-endian).
+    const pal = palette?.map((hex) => {
+      const n = parseInt(hex.replace("#", ""), 16);
+      return (255 << 24) | ((n & 255) << 16) | (((n >> 8) & 255) << 8) | ((n >> 16) & 255);
+    });
     const img = new Image();
     img.decoding = "async";
     img.src = src;
@@ -266,9 +277,14 @@ export default function AsciiBackground({
           const edge = clamp01(Math.hypot(gx, gy) / 4);
           const v = clamp01((invert ? 1 - lum[i] : lum[i]) + edge * edgeK);
           level[i] = v;
-          // Lift dark cells a little so inverted (large) crosses in shadows stay visible.
-          const r = tint[0] + rgb[i * 3] * 0.9, g = tint[1] + rgb[i * 3 + 1] * 0.9, b = tint[2] + rgb[i * 3 + 2] * 0.85;
-          color[i] = (255 << 24) | (clamp255(b) << 16) | (clamp255(g) << 8) | clamp255(r);
+          if (pal) {
+            // Fixed palette: pick the shade by luminance (darkest first).
+            color[i] = pal[Math.min(pal.length - 1, Math.floor(lum[i] * pal.length))];
+          } else {
+            // Lift dark cells a little so inverted (large) crosses in shadows stay visible.
+            const r = tint[0] + rgb[i * 3] * 0.9, g = tint[1] + rgb[i * 3 + 1] * 0.9, b = tint[2] + rgb[i * 3 + 2] * 0.85;
+            color[i] = (255 << 24) | (clamp255(b) << 16) | (clamp255(g) << 8) | clamp255(r);
+          }
         }
       }
 
@@ -423,7 +439,7 @@ export default function AsciiBackground({
           <div
             className="ascii-bg-layer"
             style={{
-              background: `linear-gradient(90deg, rgba(0,0,0,${scrimStrength * 0.25}) 0, rgba(0,0,0,${scrimStrength}) calc(50% - ${scrimWidth / 2 - 40}px), rgba(0,0,0,${scrimStrength}) calc(50% + ${scrimWidth / 2 - 40}px), rgba(0,0,0,${scrimStrength * 0.25}) 100%)`,
+              background: `linear-gradient(90deg, rgba(${scrimColor},${scrimStrength * 0.25}) 0, rgba(${scrimColor},${scrimStrength}) calc(50% - ${scrimWidth / 2 - 40}px), rgba(${scrimColor},${scrimStrength}) calc(50% + ${scrimWidth / 2 - 40}px), rgba(${scrimColor},${scrimStrength * 0.25}) 100%)`,
             }}
           />
         )}
