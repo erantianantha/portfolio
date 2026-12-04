@@ -4,11 +4,43 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Anantha Datta — Portfolio</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<script>
+  // Always start at the top on reload: stop the browser restoring the old scroll
+  // position, and drop a leftover #section from the URL. A fresh visit to a shared
+  // link like /#projects still jumps to that section.
+  (function () {
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+    var isReload = nav ? nav.type === "reload" : (performance.navigation && performance.navigation.type === 1);
+    if (isReload && location.hash) {
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+    if (isReload || !location.hash) {
+      var toTop = function () { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); };
+      toTop();
+      window.addEventListener("DOMContentLoaded", toTop);
+      window.addEventListener("load", toTop);
+    } else {
+      // Shared deep link: the React sections above it render after the browser's
+      // first jump and push it down, so re-align once everything has loaded.
+      window.addEventListener("load", function () {
+        setTimeout(function () {
+          var el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+          if (el) el.scrollIntoView({ behavior: "instant", block: "start" });
+        }, 150);
+      });
+    }
+  })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=JetBrains+Mono:wght@300;400;500;600&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..900,0..100,0..1&display=swap" rel="stylesheet" />
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  /* In the base layer so Tailwind utilities (utilities layer) can override it. */
+  @layer base {
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  }
 
   :root {
     --bg: #030406;
@@ -943,6 +975,34 @@
     #hero { padding-left: 1.5rem; padding-right: 1.5rem; }
   }
 
+
+  /* OPEN SOURCE */
+  .oss-orgs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 2.5rem; }
+  .oss-org { display: flex; flex-direction: column; gap: 6px; padding: 1.5rem 1.75rem; border: 1px solid var(--border); color: var(--text); text-decoration: none; transition: border-color 0.2s, color 0.2s; }
+  .oss-org:hover { border-color: var(--accent); }
+  .oss-org-name { font-size: 15px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.03em; }
+  .oss-org-stat { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .oss-list { list-style: none; border-top: 1px solid var(--border); }
+  .oss-row { display: grid; grid-template-columns: 190px 1fr 90px 80px; gap: 1.5rem; align-items: baseline; padding: 1rem 0; border-bottom: 1px solid var(--border); color: var(--text); text-decoration: none; font-size: 13px; transition: color 0.2s; }
+  .oss-row:hover { color: var(--accent); }
+  .oss-repo { color: var(--muted); font-size: 12px; }
+  .oss-title { font-family: var(--mono); }
+  .oss-status { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; justify-self: start; padding: 2px 8px; border: 1px solid currentColor; }
+  .oss-merged { color: var(--accent); }
+  .oss-open { color: var(--accent2); }
+  .oss-date { color: var(--muted); font-size: 12px; text-align: right; }
+  @media (max-width: 700px) {
+    .oss-row { grid-template-columns: 1fr auto; gap: 0.35rem 1rem; }
+    .oss-title { grid-column: 1 / -1; grid-row: 2; }
+    .oss-date { display: none; }
+  }
+  @media print {
+    .footer-cta { display: none !important; }
+    mark.hl { background: none !important; color: inherit !important; font-weight: 600; padding: 0; }
+    .oss-org, .oss-row, .oss-org-stat, .oss-repo, .oss-date, .oss-status { color: #111 !important; border-color: #d1d5db !important; }
+    .oss-row { padding: 0.4rem 0; page-break-inside: avoid; }
+  }
+
   /* FOOTER */
   footer {
     border-top: 1px solid var(--border);
@@ -1342,8 +1402,393 @@
     }
   }
 </style>
+<!--
+  UNIFIED MONO THEME (screen only; print keeps its own light layout).
+  Blends the two components: the dithered shader hero (black, mono, electric blue)
+  and the project index (mono, uppercase, thin rules, yellow markers).
+-->
+<style id="theme-mono">
+@media screen {
+  :root {
+    --bg: #000000;
+    --bg2: #050505;
+    --bg3: #0c0c0c;
+    --surface: #0c0c0c;
+    --border: rgba(255, 255, 255, 0.08);
+    --border2: rgba(255, 255, 255, 0.18);
+    --text: #f4f4f5;
+    --muted: rgba(244, 244, 245, 0.55);
+    /* Palette: change these to re-colour the whole site (blue + yellow). */
+    --accent-1: hsl(215, 100%, 65%);
+    --accent-1-rgb: 77, 151, 255;
+    --accent-2: rgb(255, 223, 0);
+    --accent: var(--accent-1);
+    --accent-glow: rgba(var(--accent-1-rgb), 0.12);
+    --accent2: var(--accent-2);
+    --accent2-glow: rgba(var(--accent-1-rgb), 0.12);
+    --accent3: var(--text);
+    --accent3-glow: rgba(255, 255, 255, 0.08);
+    --accent-warm: var(--accent-1);
+    --accent-warm-glow: rgba(var(--accent-1-rgb), 0.12);
+    --serif: "JetBrains Mono", ui-monospace, monospace;
+    --sans: "JetBrains Mono", ui-monospace, monospace;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  body {
+    background: #000;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 64px 64px;
+    font-size: 14px;
+    letter-spacing: 0.01em;
+  }
+  ::selection { background: var(--accent-1); color: #000; }
+
+  .glowing-blob { display: none; }
+  #scroll-progress { background: var(--accent-1); height: 2px; }
+
+  /* Nav */
+  nav, nav.scrolled { background: rgba(0, 0, 0, 0.82); border-bottom-color: var(--border); }
+  .nav-logo {
+    font-size: 15px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase;
+    background: none; -webkit-text-fill-color: currentColor; color: var(--text);
+  }
+  .nav-logo::before {
+    content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 10px;
+    background: var(--accent-2); vertical-align: 1px;
+  }
+  .nav-links a, .mobile-nav a { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .nav-links a.active, .mobile-nav a.active { color: var(--accent-2); }
+  .nav-links a::after { background: var(--accent-2) !important; }
+  .mobile-nav { background: #000; }
+
+  /* Section headers: yellow square marker, like the project index corner */
+  section { padding-top: 7rem; padding-bottom: 7rem; }
+  .section-tag {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 0; border: 0; background: none; border-radius: 0;
+    color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: 0.12em;
+  }
+  .section-tag::before { content: ""; width: 9px; height: 9px; background: var(--accent-2); }
+  .section-title {
+    font-size: clamp(1.6rem, 3.2vw, 2.4rem); font-weight: 400; text-transform: uppercase;
+    letter-spacing: 0.02em; line-height: 1.2; margin-bottom: 2.75rem;
+  }
+  .divider { background: var(--border); }
+
+  /* Flatten every card: square, transparent, thin rule */
+  .highlight-item, .skill-card, .project-card, .cert-card {
+    border-radius: 0; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none;
+    box-shadow: none !important; border-color: var(--border);
+  }
+  .highlight-item:hover, .skill-card:hover, .project-card:hover, .cert-card:hover {
+    transform: none; background: rgba(255, 255, 255, 0.02); border-color: var(--border2);
+  }
+  .project-card:hover { border-color: rgba(var(--accent-1-rgb), 0.45) !important; }
+  .project-card::after { display: none; }
+  .project-card::before { background: var(--accent-1) !important; height: 2px; }
+
+  .highlight-num { font-weight: 400; font-size: 2.1rem; letter-spacing: -0.01em; }
+  .highlight-label, .project-desc, .exp-desc, .exp-bullets li, .achievement-desc { font-size: 13px; }
+
+  .project-icon, .icon-blue, .icon-violet, .icon-green, .icon-warm {
+    border-radius: 0; background: transparent; border: 1px solid var(--border2); color: var(--text);
+  }
+  .project-card:hover .project-icon { color: var(--accent-1); border-color: rgba(var(--accent-1-rgb), 0.45); }
+  .project-title, .exp-role, .cert-title, .achievement-title {
+    font-size: 15px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.03em;
+  }
+  .skill-card-title { font-weight: 500; color: var(--accent-2); }
+
+  /* Pills -> square mono tags */
+  .chip, .skill-tag, .stack-tag, .filter-btn, .btn {
+    border-radius: 0; font-family: var(--mono); text-transform: uppercase;
+    letter-spacing: 0.05em; font-size: 11px; font-weight: 500; box-shadow: none !important;
+  }
+  .chip:hover, .btn:hover { transform: none; }
+  .skill-tag:hover, .stack-tag:hover { border-color: var(--accent-1); color: var(--accent-1); }
+  .filter-btn.active { background: var(--accent-2); border-color: var(--accent-2); color: #000; font-weight: 600; }
+  .filter-btn:hover:not(.active) { border-color: var(--accent-1); color: var(--accent-1); }
+
+  /* Experience / certs / achievements */
+  .exp-date { font-size: 12px; font-weight: 400; text-transform: uppercase; letter-spacing: 0.06em; }
+  .exp-org, .cert-issuer { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+  .exp-bullets li::before { color: var(--accent-2); }
+  .cert-badge { border-radius: 0; background: transparent; border-color: var(--border2); }
+  .achievement-icon-wrap { border-radius: 0; background: transparent !important; border: 1px solid var(--border2) !important; }
+
+  /* Inline-styled leftovers (about links, footer, badges) */
+  [style*="border-radius:100px"], [style*="border-radius: 100px"] { border-radius: 0 !important; }
+  #about a[style*="border:1px solid"] { background: transparent !important; border-color: var(--border2) !important; text-transform: uppercase; font-size: 11px !important; letter-spacing: 0.05em; }
+  #about a[style*="border:1px solid"]:hover { border-color: var(--accent-1) !important; color: var(--accent-1) !important; }
+
+  .back-to-top { border-radius: 0; background: #000; }
+  .back-to-top:hover { border-color: var(--accent-1); color: var(--accent-1); transform: none; }
+
+  /* Education card + curriculum tags (inline-styled) */
+  #about [style*="border-radius:16px"] { border-radius: 0 !important; background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  #about [style*="border-radius:16px"] span, #about [style*="border-radius:16px"] div[style*="border:1px"] { border-radius: 0 !important; }
+
+
+
+  /* Marker highlight for key phrases */
+  /* Starts as plain text; the marker sweeps in (left to right, line by line)
+     when the phrase scrolls into view (.is-lit is added by src/highlight-on-scroll.ts). */
+  mark.hl {
+    background: linear-gradient(var(--accent-1), var(--accent-1)) no-repeat left center / 0% 100%;
+    color: inherit; padding: 0.05em 0;
+    transition: background-size 0.9s cubic-bezier(0.65, 0, 0.35, 1), color 0.3s ease 0.3s;
+  }
+  mark.hl.is-lit { background-size: 100% 100%; color: #000; }
+  /* Hero: wait until the rolling name has landed */
+  #hero-shader-root mark.hl { transition-delay: 1.5s, 1.8s; }
+  @media (prefers-reduced-motion: reduce) {
+    mark.hl { transition: none; }
+  }
+
+
+  /* ---- Typography system ----------------------------------------------
+     Display + labels: JetBrains Mono (identity).  Long-form text: Plus Jakarta Sans (readability).
+     Scale (px): 11 label · 12 meta · 14 small · 15.5 body · 17 lead · 15 card title
+                 · clamp 34–56 section title · clamp 44–80 hero name */
+  :root {
+    --font-display: "JetBrains Mono", ui-monospace, monospace;
+    --font-text: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --text-body: rgba(244, 244, 245, 0.7);
+  }
+  body { font-feature-settings: "calt" 1; text-rendering: optimizeLegibility; }
+  html, body { overflow-x: clip; } /* off-canvas drawer can never be scrolled to; unlike hidden, clip keeps position: sticky working */
+
+  /* Long-form copy */
+  .prose, .project-desc, .exp-desc, .exp-bullets li, .achievement-desc, .highlight-label, .skill-card p {
+    font-family: var(--font-text); letter-spacing: 0; color: var(--text-body);
+    text-wrap: pretty; hyphens: manual;
+  }
+  .prose { font-size: 16px !important; line-height: 1.75 !important; max-width: 62ch; }
+  .prose-sm { font-size: 14.5px !important; line-height: 1.7 !important; }
+  .project-desc { font-size: 14.5px; line-height: 1.7; }
+  .exp-bullets li { font-size: 15px; line-height: 1.7; max-width: 72ch; }
+  .exp-desc { font-size: 15px; line-height: 1.7; }
+  .achievement-desc { font-size: 14.5px; line-height: 1.65; max-width: 75ch; }
+  .highlight-label { font-size: 13.5px; line-height: 1.55; }
+  .prose mark.hl, .project-desc mark.hl, .exp-bullets mark.hl, .achievement-desc mark.hl { font-weight: 500; }
+
+  /* Display headings: big, light, tight */
+  .section-title {
+    font-family: var(--font-display); font-weight: 300;
+    font-size: clamp(2.125rem, 4.4vw, 3.5rem); line-height: 1.04; letter-spacing: -0.02em;
+    text-wrap: balance; margin-bottom: 3rem;
+  }
+  .highlight-num {
+    font-family: var(--font-display); font-weight: 300; font-size: clamp(2.25rem, 3.4vw, 2.85rem);
+    letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin-bottom: 0.9rem;
+  }
+
+  /* Card titles: mono caps, one size everywhere */
+  .project-title, .exp-role, .cert-title, .achievement-title, .edu-title, .oss-org-name {
+    font-family: var(--font-display); font-size: 15px; font-weight: 500; line-height: 1.4;
+    letter-spacing: 0.02em; text-transform: uppercase; text-wrap: balance;
+  }
+
+  /* Labels + metadata: mono caps, wide tracking, tabular figures */
+  .section-tag, .skill-card-title, .exp-date, .exp-org, .cert-issuer, .cert-date, .edu-org, .edu-meta,
+  .oss-repo, .oss-date, .oss-status, .oss-org-stat {
+    font-family: var(--font-display); font-variant-numeric: tabular-nums;
+  }
+  .section-tag { font-size: 11px; letter-spacing: 0.16em; }
+  .exp-date, .cert-date, .edu-meta, .oss-date { font-size: 12px; letter-spacing: 0.08em; }
+  .cert-date { text-transform: uppercase; }
+  .skill-card-title { font-size: 11px; letter-spacing: 0.14em; }
+
+  /* Open-source PR titles stay mono (they are commit messages) */
+  .oss-title { font-size: 14px; line-height: 1.5; }
+
+  /* Footer name a touch larger */
+  footer > p:first-of-type { font-size: 17px !important; letter-spacing: 0.04em; }
+
+  /* ---- Consistency pass ---------------------------------------------- */
+  /* One content column: nav, hero text, sections and footer share a left edge */
+  section { max-width: calc(1240px + 10rem); }
+  nav { padding-left: max(5rem, calc((100vw - 1240px) / 2)); padding-right: max(5rem, calc((100vw - 1240px) / 2)); }
+  nav.scrolled { box-shadow: none; }
+
+  /* Single accent for stat numbers and in-card links */
+  .highlight-num { color: var(--accent-1) !important; }
+  .project-card a {
+    color: var(--accent-1) !important; font-size: 11px !important; text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .project-card a:hover { color: var(--text) !important; }
+
+  /* Nav has 7 links: switch to the menu button before they run out of room */
+  @media (max-width: 1100px) {
+    .nav-links { display: none; }
+    .mobile-menu-btn { display: flex; }
+  }
+
+  /* Fill the rows: 4 / 2 / 1 columns */
+  .highlights-grid, .skills-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+  @media (max-width: 950px) { .highlights-grid, .skills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .highlights-grid, .skills-grid { grid-template-columns: 1fr; } }
+  .skill-card, .highlight-item { padding: 1.75rem 1.5rem; }
+
+  /* One tag style everywhere */
+  .skill-tag, .stack-tag {
+    color: var(--muted); background: transparent; border: 1px solid var(--border2);
+    padding: 4px 10px; font-size: 11px;
+  }
+
+  /* About links */
+  .about-link {
+    display: inline-block; padding: 6px 12px; border: 1px solid var(--border2); color: var(--accent-1);
+    text-decoration: none; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; transition: border-color 0.2s, color 0.2s;
+  }
+  .about-link:hover { border-color: var(--accent-1); }
+
+  /* Education card titles match other card titles */
+  .edu-title { font-size: 15px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text); margin-bottom: 6px; }
+  .edu-org { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-1); margin-bottom: 6px; }
+  .edu-meta { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+
+  /* Icon boxes: one size, line icons */
+  .achievement-icon-wrap, .cert-badge { width: 44px; height: 44px; font-size: 0; color: var(--text); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .achievement-item:hover .achievement-icon-wrap, .cert-card:hover .cert-badge { color: var(--accent-1); border-color: var(--accent-1) !important; }
+
+  /* One bullet marker: small yellow square */
+  .exp-bullets li::before { content: ""; width: 6px; height: 6px; background: var(--accent-2); top: 0.7em; }
+
+  /* Open source metadata reads like other metadata */
+  .oss-repo, .oss-date { text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; }
+
+  /* Grid backdrop runs uninterrupted through footer */
+  footer { background: transparent; text-align: left; padding: 5rem max(5rem, calc((100vw - 1240px) / 2)) 3rem; }
+  footer div[style*="justify-content:center"] { justify-content: flex-start !important; gap: 0.5rem 1.75rem !important; }
+
+  /* Mobile drawer: readable links */
+  .mobile-nav { gap: 0; justify-content: flex-start; padding-top: 7rem; }
+  .mobile-nav a { font-size: 13px; font-weight: 500; color: var(--text); padding: 1rem 0; border-bottom: 1px solid var(--border); }
+  .mobile-nav a.active, .mobile-nav a:hover { color: var(--accent-2); border-bottom-color: var(--border); }
+
+  @media (max-width: 950px) {
+    nav { padding-left: 3rem; padding-right: 3rem; }
+    footer { padding-left: 3rem; padding-right: 3rem; }
+  }
+  @media (max-width: 700px) {
+    nav { padding-left: 2rem; padding-right: 2rem; }
+    footer { padding-left: 2rem; padding-right: 2rem; }
+  }
+  @media (max-width: 400px) {
+    nav { padding-left: 1.5rem; padding-right: 1.5rem; }
+    footer { padding-left: 1.5rem; padding-right: 1.5rem; }
+  }
+
+
+
+
+  /* ---- Second review pass ---------------------------------------------- */
+  /* Visible structure over the animated background: solid black panels + brighter rules */
+  :root { --border: rgba(255, 255, 255, 0.14); --border2: rgba(255, 255, 255, 0.22); --text-body: rgba(244, 244, 245, 0.8); }
+  .highlight-item, .skill-card, .project-card, .cert-card, .oss-org, .about-link, .filter-btn:not(.active),
+  .skill-tag, .stack-tag, #about [style*="border-radius:16px"] {
+    background: #000 !important;
+  }
+  .highlight-item, .skill-card, .project-card, .cert-card, .oss-org, #about [style*="border-radius:16px"] {
+    border-color: var(--border) !important;
+  }
+  .highlight-item:hover, .skill-card:hover, .cert-card:hover, .oss-org:hover { background: #050505 !important; border-color: var(--border2) !important; }
+  .oss-list, .oss-row, .exp-item, .achievement-item, .filter-container { border-color: var(--border) !important; }
+
+  /* Copy: a little larger and brighter so it holds up over the texture */
+  .project-desc, .achievement-desc { font-size: 15px; line-height: 1.7; }
+  .highlight-label { font-size: 14px; }
+  .skill-tag, .stack-tag { color: rgba(244, 244, 245, 0.75); }
+  .section-tag, .oss-repo, .oss-date, .exp-date, .edu-meta, .cert-date, .oss-org-stat { color: rgba(244, 244, 245, 0.62); }
+
+  /* Education subtitle: muted instead of a heavy blue block */
+  .edu-org { color: rgba(244, 244, 245, 0.75); }
+
+  /* Phones: 2-up numbers instead of a full screen of stacked cards */
+  @media (max-width: 560px) {
+    .highlights-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.75rem; }
+    .highlights-grid > .highlight-item { padding: 1.25rem 1rem; }
+    .highlight-num { font-size: 1.75rem; margin-bottom: 0.5rem; }
+    .highlight-label { font-size: 13px; }
+  }
+
+  /* Mobile project filters: one swipeable row of real buttons */
+  @media (max-width: 700px) {
+    .filter-container { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 1rem; margin-right: -2rem; padding-right: 2rem; }
+    .filter-container::-webkit-scrollbar { display: none; }
+    .filter-btn { white-space: nowrap; flex: none; }
+  }
+
+  /* Tighter vertical rhythm (fewer empty bands between sections) */
+  section { padding-top: 6rem; padding-bottom: 6rem; }
+  #about .two-col { align-items: start; }
+  @media (max-width: 700px) { section { padding-top: 4.5rem; padding-bottom: 4.5rem; } }
+
+
+  /* ---- Display typography (Fraunces, soft + wonky: curvy, casual) — remove this block to revert ---- */
+  :root { --font-poster: "Fraunces", Georgia, serif; }
+  .section-title, .highlight-num {
+    font-family: var(--font-poster); font-optical-sizing: auto;
+    font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144;
+  }
+  .section-title {
+    font-weight: 500; text-transform: none;
+    font-size: clamp(2.6rem, 5.2vw, 4.75rem); line-height: 1; letter-spacing: -0.02em;
+    margin-bottom: 2.75rem;
+  }
+  .highlight-num { font-weight: 520; font-size: clamp(2.3rem, 3.4vw, 3.1rem); line-height: 1; letter-spacing: -0.02em; }
+  @media (max-width: 560px) { .highlight-num { font-size: 2.1rem; } }
+
+
+  /* ---- Polish pass ------------------------------------------------------ */
+  /* Nav steps aside while scrolling down, returns on scroll up */
+  nav { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background 0.4s; }
+  nav.nav-hidden { transform: translateY(-100%); }
+
+  /* Numbered section labels: ■ 01  AT A GLANCE */
+  body { counter-reset: sectag; }
+  .section-tag { counter-increment: sectag; }
+  .section-tag::before { order: -2; }
+  .section-tag::after {
+    content: counter(sectag, decimal-leading-zero); order: -1;
+    color: rgba(244, 244, 245, 0.35); margin-right: 4px; font-variant-numeric: tabular-nums;
+  }
+
+  /* Footer call to action */
+  .footer-cta {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; flex-wrap: wrap;
+    padding-bottom: 3.5rem; margin-bottom: 3rem; border-bottom: 1px solid var(--border);
+  }
+  .footer-cta-title {
+    font-family: var(--font-poster, "Fraunces", Georgia, serif); text-transform: none;
+    font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; font-weight: 500;
+    font-size: clamp(2.4rem, 6vw, 5.25rem) !important; line-height: 1; letter-spacing: -0.025em;
+    color: var(--text); max-width: 14ch; margin: 0 !important;
+  }
+  .footer-cta-title em { font-style: italic; color: var(--accent-1); }
+  .footer-cta-btn {
+    display: inline-flex; align-items: center; gap: 0.75rem; padding: 1rem 1.5rem;
+    border: 1px solid var(--border2); color: var(--text) !important; text-decoration: none;
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+    transition: background 0.25s, color 0.25s, border-color 0.25s;
+  }
+  .footer-cta-btn span { transition: transform 0.25s; }
+  .footer-cta-btn:hover { background: var(--accent-1); border-color: var(--accent-1); color: #000 !important; }
+  .footer-cta-btn:hover span { transform: translateX(4px); }
+
+  footer { text-transform: uppercase; letter-spacing: 0.05em; font-size: 11px; }
+  footer > p:first-of-type { font-size: 15px !important; font-weight: 500; }
+  footer a:hover { color: var(--accent-1) !important; }
+}
+</style>
 </head>
 <body>
+<!-- Animated ASCII "cross" background, top of page to the footer (React island, src/components/ui/ascii-background.tsx) -->
+<div id="ascii-bg-root"></div>
 
 <!-- Scroll Progress Indicator -->
 <div id="scroll-progress"></div>
@@ -1358,7 +1803,9 @@
   <ul class="nav-links">
     <li><a href="#about">About</a></li>
     <li><a href="#projects">Projects</a></li>
+    <li><a href="#open-source">Open Source</a></li>
     <li><a href="#experience">Experience</a></li>
+    <li><a href="#achievements">Achievements</a></li>
     <li><a href="#skills">Skills</a></li>
     <li><a href="#certifications">Certifications</a></li>
   </ul>
@@ -1374,12 +1821,17 @@
 <div class="mobile-nav">
   <a href="#about">About</a>
   <a href="#projects">Projects</a>
+  <a href="#open-source">Open Source</a>
   <a href="#experience">Experience</a>
+  <a href="#achievements">Achievements</a>
   <a href="#skills">Skills</a>
   <a href="#certifications">Certifications</a>
 </div>
 
 <!-- HERO -->
+<!-- Shader hero (React island, src/components/hero.tsx). The static #hero below is print-only. -->
+<div id="hero-shader-root"></div>
+
 <div id="hero">
   <div class="hero-eyebrow animate-fade-in">Distributed Systems · Conversational AI · Full-Stack Architectures</div>
   <h1 class="hero-name animate-fade-in delay-1">Anantha<br><em>Datta</em></h1>
@@ -1410,8 +1862,8 @@
         <div class="highlight-label">Finalist, Google Prompt Wars (Adversarial Prompting Event)</div>
       </div>
       <div class="highlight-item">
-        <div class="highlight-num" style="color:var(--accent2);">Global</div>
-        <div class="highlight-label">Technical Mentor, Meta × Hugging Face × PyTorch Hackathon</div>
+        <div class="highlight-num">Top 50</div>
+        <div class="highlight-label">Finalist, Google Gemini “Fund My Crazy” — out of 29,000+ entries</div>
       </div>
       <div class="highlight-item">
         <div class="highlight-num" style="color:var(--accent3);">AI First</div>
@@ -1427,15 +1879,15 @@
   <div class="two-col">
     <div>
       <h2 class="section-title">About me</h2>
-      <p style="font-size:15px; color:var(--muted); line-height:1.8; margin-bottom:1rem;">
-        Software Engineer specializing in scalable full-stack applications, dialogue systems, and artificial intelligence agents. Computer Science student at Scaler School of Technology with strong foundations in data structures, advanced algorithms, and robust system designs. Currently developing low-latency voice-conversational agents and orchestration pipelines.
+      <p class="prose" style="margin-bottom:1rem;">
+        <mark class="hl">Software Engineer</mark> specializing in scalable full-stack applications, dialogue systems, and artificial intelligence agents. Computer Science student at Scaler School of Technology with strong foundations in data structures, advanced algorithms, and robust system designs. Currently developing low-latency voice-conversational agents and orchestration pipelines.
       </p>
-      <p style="font-size:15px; color:var(--muted); line-height:1.8; margin-bottom:1.5rem;">
+      <p class="prose" style="margin-bottom:1.5rem;">
         Passionate about resolving complex architectural bottlenecks and building scalable software — from high-throughput distributed architectures to enterprise backend APIs and LLM systems.
       </p>
       <div style="display:flex; gap:12px; flex-wrap:wrap;">
-        <a href="https://github.com/erantianantha" target="_blank" style="font-size:13px; color:var(--accent); text-decoration:none; border:1px solid rgba(96,165,250,0.2); padding:6px 14px; border-radius:100px; background:rgba(96,165,250,0.03); transition:all 0.3s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='rgba(96,165,250,0.2)'">⌥ github.com/erantianantha</a>
-        <a href="https://linkedin.com/in/ananthadattaeranti" target="_blank" style="font-size:13px; color:var(--accent2); text-decoration:none; border:1px solid rgba(167,139,250,0.2); padding:6px 14px; border-radius:100px; background:rgba(167,139,250,0.03); transition:all 0.3s;" onmouseover="this.style.borderColor='var(--accent2)'" onmouseout="this.style.borderColor='rgba(167,139,250,0.2)'">in linkedin.com/in/ananthadattaeranti</a>
+        <a class="about-link" href="https://github.com/erantianantha" target="_blank" rel="noopener noreferrer">github.com/erantianantha ↗</a>
+        <a class="about-link" href="https://linkedin.com/in/ananthadattaeranti" target="_blank" rel="noopener noreferrer">linkedin.com/in/ananthadattaeranti ↗</a>
       </div>
     </div>
     <div>
@@ -1443,26 +1895,26 @@
       <div style="background:rgba(14, 16, 21, 0.5); border:1px solid var(--border); border-radius:16px; padding:2rem; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); display:flex; flex-direction:column; gap:1.5rem;">
         
         <div>
-          <div style="font-size:17px; font-weight:600; color:var(--text); margin-bottom:4px;">B.Sc. in Computer Science</div>
-          <div style="font-size:14px; color:var(--accent); margin-bottom:4px; font-weight:500;">BITS Pilani (Birla Institute of Technology and Science)</div>
-          <div style="font-size:13.5px; color:var(--muted);">2024 – 2028 · Bengaluru, India</div>
+          <div class="edu-title">B.Sc. in Computer Science</div>
+          <div class="edu-org">BITS Pilani (Birla Institute of Technology and Science)</div>
+          <div class="edu-meta">2024 – 2028 · Bengaluru, India</div>
         </div>
 
         <div style="border-top:1px solid var(--border); padding-top:1.25rem;">
-          <div style="font-size:17px; font-weight:600; color:var(--text); margin-bottom:4px;">Scaler School of Technology</div>
-          <div style="font-size:13.5px; color:var(--muted); margin-bottom:1.25rem;">2024 – 2028 · Bengaluru, India</div>
+          <div class="edu-title">Scaler School of Technology</div>
+          <div class="edu-meta" style="margin-bottom:1.25rem;">2024 – 2028 · Bengaluru, India</div>
           
           <div style="font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-bottom:0.75rem; border-bottom:1px solid var(--border); padding-bottom:0.25rem; font-weight:600;">Core Curricular Domains</div>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <span class="stack-tag" style="font-size:11px; padding:3px 10px; border-radius:100px; border:1.5px solid var(--border); color:var(--muted);">DSA I–IV</span>
-            <span class="stack-tag" style="font-size:11px; padding:3px 10px; border-radius:100px; border:1.5px solid var(--border); color:var(--muted);">DBMS</span>
-            <span class="stack-tag" style="font-size:11px; padding:3px 10px; border-radius:100px; border:1.5px solid var(--border); color:var(--muted);">OS &amp; Concurrency</span>
-            <span class="stack-tag" style="font-size:11px; padding:3px 10px; border-radius:100px; border:1.5px solid var(--border); color:var(--muted);">Computer Networks</span>
-            <span class="stack-tag" style="font-size:11px; padding:3px 10px; border-radius:100px; border:1.5px solid var(--border); color:var(--muted);">Low Level Design</span>
-            <span class="stack-tag" style="font-size:11px; padding:3px 10px; border-radius:100px; border:1.5px solid var(--border); color:var(--muted);">ML Foundations</span>
-            <span class="stack-tag" style="font-size:11px; padding:3px 10px; border-radius:100px; border:1.5px solid var(--border); color:var(--muted);">Advanced ML</span>
-            <span class="stack-tag" style="font-size:11px; padding:3px 10px; border-radius:100px; border:1.5px solid var(--border); color:var(--muted);">Linear Algebra</span>
-            <span class="stack-tag" style="font-size:11px; padding:3px 10px; border-radius:100px; border:1.5px solid var(--border); color:var(--muted);">Probability &amp; Stats</span>
+            <span class="stack-tag">DSA I–IV</span>
+            <span class="stack-tag">DBMS</span>
+            <span class="stack-tag">OS &amp; Concurrency</span>
+            <span class="stack-tag">Computer Networks</span>
+            <span class="stack-tag">Low Level Design</span>
+            <span class="stack-tag">ML Foundations</span>
+            <span class="stack-tag">Advanced ML</span>
+            <span class="stack-tag">Linear Algebra</span>
+            <span class="stack-tag">Probability &amp; Stats</span>
           </div>
         </div>
 
@@ -1477,6 +1929,9 @@
 <section id="projects">
   <div class="section-header"><span class="section-tag">Work</span></div>
   <h2 class="section-title">Projects</h2>
+
+  <!-- Interactive project index (React island, see src/main.tsx) -->
+  <div id="music-portfolio-root" style="margin-bottom:4rem;"></div>
 
   <!-- Filter buttons -->
   <div class="project-filter-section">
@@ -1500,7 +1955,7 @@
         </div>
         <div class="project-title">Voxa — Native macOS Voice Operating Layer &amp; AI Agent</div>
         <div class="project-desc">
-          High-performance, native voice-controlled personal agent for macOS. Combines a hardware-accelerated SwiftUI frontend with a robust Python FastAPI backend to achieve near-instant wake-word activation, real-time audio visualization, and absolute control over macOS apps, windows, settings, and automation workflows.
+          High-performance, native voice-controlled personal agent for macOS. Combines a hardware-accelerated SwiftUI frontend with a robust Python FastAPI backend to achieve <mark class="hl">near-instant wake-word activation</mark>, real-time audio visualization, and absolute control over macOS apps, windows, settings, and automation workflows.
         </div>
       </div>
       <div>
@@ -1837,6 +2292,70 @@
 
 <hr class="divider" />
 
+<!-- OPEN SOURCE (from GitHub PRs; update the list when new PRs land) -->
+<section id="open-source">
+  <div class="section-header"><span class="section-tag">Contributions</span></div>
+  <h2 class="section-title">Open Source</h2>
+
+  <div class="oss-orgs">
+    <a class="oss-org" href="https://github.com/openai/codex-security/pulls?q=is%3Apr+author%3Aerantianantha" target="_blank" rel="noopener noreferrer">
+      <span class="oss-org-name">OpenAI · Codex Security</span>
+      <span class="oss-org-stat">2 merged</span>
+    </a>
+    <a class="oss-org" href="https://github.com/microsoft/TypeScript/pulls?q=is%3Apr+author%3Aerantianantha" target="_blank" rel="noopener noreferrer">
+      <span class="oss-org-name">Microsoft · TypeScript</span>
+      <span class="oss-org-stat">2 merged · 3 in review</span>
+    </a>
+  </div>
+
+  <ul class="oss-list">
+    <li><a class="oss-row" href="https://github.com/openai/codex-security/pull/2354" target="_blank" rel="noopener noreferrer">
+      <span class="oss-repo">openai/codex-security</span>
+      <span class="oss-title">fix(auth): preserve verified hard-linked credentials during logout</span>
+      <span class="oss-status oss-merged">Merged</span>
+      <span class="oss-date">Nov 2026</span>
+    </a></li>
+    <li><a class="oss-row" href="https://github.com/openai/codex-security/pull/1044" target="_blank" rel="noopener noreferrer">
+      <span class="oss-repo">openai/codex-security</span>
+      <span class="oss-title">refactor(config): simplify Cyber access feature selection</span>
+      <span class="oss-status oss-merged">Merged</span>
+      <span class="oss-date">Sep 2026</span>
+    </a></li>
+    <li><a class="oss-row" href="https://github.com/microsoft/TypeScript/pull/64193" target="_blank" rel="noopener noreferrer">
+      <span class="oss-repo">microsoft/TypeScript</span>
+      <span class="oss-title">fix(tsoptions): don't mutate ParsedCommandLine errors when computing CommonSourceDirectory</span>
+      <span class="oss-status oss-merged">Merged</span>
+      <span class="oss-date">Sep 2026</span>
+    </a></li>
+    <li><a class="oss-row" href="https://github.com/microsoft/TypeScript/pull/64181" target="_blank" rel="noopener noreferrer">
+      <span class="oss-repo">microsoft/TypeScript</span>
+      <span class="oss-title">Disallow 'readonly' modifier in ambient module import attributes types</span>
+      <span class="oss-status oss-merged">Merged</span>
+      <span class="oss-date">Sep 2026</span>
+    </a></li>
+    <li><a class="oss-row" href="https://github.com/microsoft/TypeScript/pull/64223" target="_blank" rel="noopener noreferrer">
+      <span class="oss-repo">microsoft/TypeScript</span>
+      <span class="oss-title">fix(checker): narrow Uppercase/Lowercase/Capitalize/Uncapitalize&lt;string&gt; via equality checks</span>
+      <span class="oss-status oss-open">Open</span>
+      <span class="oss-date">Sep 2026</span>
+    </a></li>
+    <li><a class="oss-row" href="https://github.com/microsoft/TypeScript/pull/64205" target="_blank" rel="noopener noreferrer">
+      <span class="oss-repo">microsoft/TypeScript</span>
+      <span class="oss-title">fix(project): re-read cached file contents on didChangeWatchedFiles Created event</span>
+      <span class="oss-status oss-open">Open</span>
+      <span class="oss-date">Sep 2026</span>
+    </a></li>
+    <li><a class="oss-row" href="https://github.com/microsoft/TypeScript/pull/64183" target="_blank" rel="noopener noreferrer">
+      <span class="oss-repo">microsoft/TypeScript</span>
+      <span class="oss-title">fix(auto-import): don't suggest module specifiers under shadowed export/import conditions</span>
+      <span class="oss-status oss-open">Open</span>
+      <span class="oss-date">Sep 2026</span>
+    </a></li>
+  </ul>
+</section>
+
+<hr class="divider" />
+
 <!-- EXPERIENCE -->
 <section id="experience">
   <div class="section-header"><span class="section-tag">Experience</span></div>
@@ -1848,7 +2367,7 @@
       <div class="exp-role">Technical Mentor</div>
       <div class="exp-org">OpenEnv Hackathon × Meta × Hugging Face × PyTorch × Scaler School of Technology</div>
       <ul class="exp-bullets">
-        <li>Diagnosed architectural issues and advised development teams on large language model integration, retrieval-augmented generation (RAG) paradigms, and orchestration pipelines.</li>
+        <li>Diagnosed architectural issues and advised development teams on <mark class="hl">large language model integration</mark>, retrieval-augmented generation (RAG) paradigms, and orchestration pipelines.</li>
         <li>Resolved latency bottlenecks and deployment bugs in distributed backend environments, including PyTorch runtime containers and Python/FastAPI structures.</li>
         <li>Mentored teams on prompt optimization, zero-shot/few-shot modeling strategies, and rapid prototyping workflows.</li>
         <li>Conducted system architecture reviews for high-throughput AI agent prototypes.</li>
@@ -1878,7 +2397,7 @@
   <h2 class="section-title">Achievements</h2>
 
   <div class="achievement-item">
-    <div class="achievement-icon-wrap" style="background:rgba(251,146,60,0.1); color:var(--accent-warm); border:1px solid rgba(251,146,60,0.15);">🏆</div>
+    <div class="achievement-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></svg></div>
     <div>
       <div class="achievement-title">Top 5 Finalist — Google Prompt Wars (Offline Event)</div>
       <div class="achievement-desc">Evaluated on dynamic context steering, structural instruction design, and safety-alignment guardrails under high-pressure, competitive execution constraints.</div>
@@ -1886,7 +2405,15 @@
   </div>
 
   <div class="achievement-item">
-    <div class="achievement-icon-wrap" style="background:rgba(107,159,255,0.1); color:var(--accent); border:1px solid rgba(107,159,255,0.15);">🌐</div>
+    <div class="achievement-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></svg></div>
+    <div>
+      <div class="achievement-title">Top 50 Finalist — Google Gemini “Fund My Crazy” Challenge</div>
+      <div class="achievement-desc">Shortlisted in the top 50 of Google Gemini’s nationwide campus innovation challenge, which drew <mark class="hl">29,000+ student entries</mark> in nine days (Dec 2025).</div>
+    </div>
+  </div>
+
+  <div class="achievement-item">
+    <div class="achievement-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></div>
     <div>
       <div class="achievement-title">Technical Mentor — Global Hackathon backed by Meta, Hugging Face &amp; PyTorch</div>
       <div class="achievement-desc">Appointed to support international developers in building low-latency, scalable AI systems using open-source tools and deep learning runtimes. Guided teams from architecture design to active prototype.</div>
@@ -1894,7 +2421,7 @@
   </div>
 
   <div class="achievement-item">
-    <div class="achievement-icon-wrap" style="background:rgba(52,211,153,0.1); color:var(--accent3); border:1px solid rgba(52,211,153,0.15);">🥇</div>
+    <div class="achievement-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/></svg></div>
     <div>
       <div class="achievement-title">Zonal Gold Medal — NSO (National Science Olympiad)</div>
       <div class="achievement-desc">Awarded for top regional performance in analytical problem solving, data interpretation, and advanced scientific reasoning.</div>
@@ -1902,7 +2429,7 @@
   </div>
 
   <div class="achievement-item">
-    <div class="achievement-icon-wrap" style="background:rgba(180,140,90,0.1); color:#CD7F32; border:1px solid rgba(180,140,90,0.15);">🥉</div>
+    <div class="achievement-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/></svg></div>
     <div>
       <div class="achievement-title">Zonal Bronze Medal — NSO (National Science Olympiad)</div>
       <div class="achievement-desc">Recognizing high proficiency in rigorous quantitative reasoning and physical mechanics principles under zonal rounds.</div>
@@ -1910,7 +2437,7 @@
   </div>
 
   <div class="achievement-item">
-    <div class="achievement-icon-wrap" style="background:rgba(251,199,60,0.1); color:#EAB308; border:1px solid rgba(251,199,60,0.15);">🥇</div>
+    <div class="achievement-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/></svg></div>
     <div>
       <div class="achievement-title">Zonal Gold Medal — National Talent Search Examination (NTSE)</div>
       <div class="achievement-desc">Recognized for exceptional scoring in cognitive assessment, mathematical analysis, and logical deduction in one of India's premier scholastic platforms.</div>
@@ -1918,7 +2445,7 @@
   </div>
 
   <div class="achievement-item">
-    <div class="achievement-icon-wrap" style="background:rgba(251,199,60,0.1); color:#EAB308; border:1px solid rgba(251,199,60,0.15);">🥇</div>
+    <div class="achievement-icon-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/></svg></div>
     <div>
       <div class="achievement-title">Zonal Gold Medal — National Cyber Olympiad</div>
       <div class="achievement-desc">Awarded for excellence in logical computing, networking logic, and programming concepts.</div>
@@ -2032,12 +2559,12 @@
 
   <div style="display:flex; flex-direction:column; gap:1rem;">
     <div class="cert-card">
-      <div class="cert-badge">🎖️</div>
+      <div class="cert-badge"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg></div>
       <div>
         <div class="cert-title">Certificate of Appreciation — Mentor</div>
         <div class="cert-issuer">Meta PyTorch OpenEnv Hackathon × Scaler School of Technology</div>
         <div class="cert-date">Issued by Anshuman Singh, Co-founder, Scaler · April 25–26, 2026</div>
-        <div style="margin-top:0.75rem; font-size:13.5px; color:var(--muted);">
+        <div class="prose prose-sm" style="margin-top:0.75rem;">
           In recognition of technical mentorship, systems architecture guidelines, and PyTorch container debugging that facilitated successful implementation of distributed AI applications.
         </div>
       </div>
@@ -2049,6 +2576,10 @@
 
 <!-- FOOTER -->
 <footer>
+  <div class="footer-cta">
+    <p class="footer-cta-title">Let’s build something <em>remarkable</em>.</p>
+    <a class="footer-cta-btn" href="mailto:ananthadatta0623@gmail.com">Say hello <span aria-hidden="true">→</span></a>
+  </div>
   <p style="font-family:var(--serif); font-size:22px; color:var(--text); margin-bottom:0.75rem;">Anantha Datta Eranti</p>
   <p style="color:var(--muted); font-size:13.5px; margin-bottom:1.5rem;">CS Student at Scaler School of Technology · Bengaluru, India</p>
   <div style="display:flex; gap:1.5rem; justify-content:center; flex-wrap:wrap;">
@@ -2058,6 +2589,9 @@
     <a href="tel:+919441106406" style="font-size:13.5px; color:var(--muted); text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--muted)'">+91 9441106406</a>
   </div>
 </footer>
+
+<!-- Interactive dot-matrix name (React island, src/components/ui/dot-name-footer.tsx) -->
+<div id="footer-name-root" aria-hidden="false"></div>
 
 <script>
   // Project Card mouse tracking for glow effects
@@ -2181,7 +2715,23 @@
   });
 
   revealElements.forEach(el => revealOnScroll.observe(el));
+
+  // Nav steps aside while scrolling down and comes back on scroll up.
+  (function () {
+    var navEl = document.querySelector('nav');
+    var drawer = document.querySelector('.mobile-nav');
+    var lastY = window.scrollY;
+    window.addEventListener('scroll', function () {
+      var y = window.scrollY;
+      var dy = y - lastY;
+      if (Math.abs(dy) < 6) return;
+      var drawerOpen = drawer && drawer.classList.contains('active');
+      navEl.classList.toggle('nav-hidden', dy > 0 && y > 320 && !drawerOpen);
+      lastY = y;
+    }, { passive: true });
+  })();
 </script>
+<script type="module" src="/src/main.tsx"></script>
 
 </body>
 </html>

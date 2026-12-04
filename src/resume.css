@@ -1,0 +1,9 @@
+/* Standalone page: full Tailwind (with Preflight) is safe here. */
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@source not "../index.html";
+
+@theme {
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
